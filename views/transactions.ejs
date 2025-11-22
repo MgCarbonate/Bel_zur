@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>История операций - Финансовый менеджер</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="/">💰 Финансы</a>
+            </div>
+            <div class="nav-menu">
+                <% if (user) { %>
+                    <a href="/wallet/dashboard" class="nav-link">Панель управления</a>
+                    <a href="/transactions/history" class="nav-link">История операций</a>
+                    <form action="/logout" method="POST" class="nav-form">
+                        <button type="submit" class="nav-link btn-logout">Выйти (<%= user.username %>)</button>
+                    </form>
+                <% } else { %>
+                    <a href="/login" class="nav-link">Войти</a>
+                    <a href="/register" class="nav-link">Регистрация</a>
+                <% } %>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <% if (success && success.length > 0) { %>
+            <div class="alert alert-success">
+                <%= success %>
+            </div>
+        <% } %>
+        
+        <% if (error && error.length > 0) { %>
+            <div class="alert alert-error">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <div class="transactions-page">
+            <div class="page-header">
+                <h1>История операций</h1>
+                <a href="/wallet/dashboard" class="btn btn-secondary">← Назад к панели</a>
+            </div>
+
+            <% if (transactions && transactions.length > 0) { %>
+                <div class="transactions-list full-list">
+                    <% transactions.forEach(transaction => { %>
+                        <div class="transaction-item">
+                            <div class="transaction-type <%= transaction.type %>">
+                                <% if (transaction.type === 'deposit') { %>
+                                    📥 Пополнение
+                                <% } else if (transaction.type === 'payment') { %>
+                                    📤 Оплата
+                                <% } else { %>
+                                    ↔ Перевод
+                                <% } %>
+                            </div>
+                            <div class="transaction-details">
+                                <div class="transaction-description">
+                                    <%= transaction.description %>
+                                    <% if (transaction.recipientEmail) { %>
+                                        <br><small>Получатель: <%= transaction.recipientEmail %></small>
+                                    <% } %>
+                                </div>
+                                <div class="transaction-date">
+                                    <%= transaction.createdAt.toLocaleString() %>
+                                </div>
+                            </div>
+                            <div class="transaction-amount <%= transaction.type === 'payment' || transaction.type === 'transfer' ? 'negative' : 'positive' %>">
+                                <% if (transaction.type === 'payment' || transaction.type === 'transfer') { %>
+                                    -<%= transaction.amount %>
+                                <% } else { %>
+                                    +<%= transaction.amount %>
+                                <% } %>
+                                RUB
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+
+                <% if (totalPages > 1) { %>
+                    <div class="pagination">
+                        <% if (hasPrevPage) { %>
+                            <a href="?page=<%= currentPage - 1 %>" class="btn btn-secondary">← Назад</a>
+                        <% } %>
+                        
+                        <span>Страница <%= currentPage %> из <%= totalPages %></span>
+                        
+                        <% if (hasNextPage) { %>
+                            <a href="?page=<%= currentPage + 1 %>" class="btn btn-secondary">Вперед →</a>
+                        <% } %>
+                    </div>
+                <% } %>
+            <% } else { %>
+                <div class="empty-state">
+                    <p>Операций пока нет</p>
+                    <a href="/wallet/dashboard" class="btn btn-primary">Совершить первую операцию</a>
+                </div>
+            <% } %>
+        </div>
+    </main>
+</body>
+</html>

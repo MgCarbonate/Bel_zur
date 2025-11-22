@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель управления - Финансовый менеджер</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="/">💰 Финансы</a>
+            </div>
+            <div class="nav-menu">
+                <% if (user) { %>
+                    <a href="/wallet/dashboard" class="nav-link">Панель управления</a>
+                    <a href="/transactions/history" class="nav-link">История операций</a>
+                    <form action="/logout" method="POST" class="nav-form">
+                        <button type="submit" class="nav-link btn-logout">Выйти (<%= user.username %>)</button>
+                    </form>
+                <% } else { %>
+                    <a href="/login" class="nav-link">Войти</a>
+                    <a href="/register" class="nav-link">Регистрация</a>
+                <% } %>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <% if (success && success.length > 0) { %>
+            <div class="alert alert-success">
+                <%= success %>
+            </div>
+        <% } %>
+        
+        <% if (error && error.length > 0) { %>
+            <div class="alert alert-error">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <div class="dashboard">
+            <div class="dashboard-header">
+                <h1>Панель управления</h1>
+                <p>Добро пожаловать, <%= user.username %>!</p>
+            </div>
+
+            <div class="wallet-info">
+                <div class="balance-card">
+                    <h3>Баланс кошелька</h3>
+                    <div class="balance-amount"><%= wallet.balance %> <%= wallet.currency %></div>
+                </div>
+            </div>
+
+            <div class="operations">
+                <div class="operation-card">
+                    <h3>💰 Пополнить кошелек</h3>
+                    <form action="/wallet/deposit" method="POST">
+                        <div class="form-group">
+                            <label>Сумма:</label>
+                            <input type="number" name="amount" step="0.01" min="0.01" required class="form-control" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label>Описание:</label>
+                            <input type="text" name="description" class="form-control" placeholder="Пополнение счета">
+                        </div>
+                        <button type="submit" class="btn btn-success">Пополнить</button>
+                    </form>
+                </div>
+
+                <div class="operation-card">
+                    <h3>🛒 Оплатить покупку</h3>
+                    <form action="/wallet/payment" method="POST">
+                        <div class="form-group">
+                            <label>Сумма:</label>
+                            <input type="number" name="amount" step="0.01" min="0.01" required class="form-control" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label>Описание:</label>
+                            <input type="text" name="description" class="form-control" placeholder="Оплата покупки">
+                        </div>
+                        <button type="submit" class="btn btn-warning">Оплатить</button>
+                    </form>
+                </div>
+
+                <div class="operation-card">
+                    <h3>↔ Перевести деньги</h3>
+                    <form action="/wallet/transfer" method="POST">
+                        <div class="form-group">
+                            <label>Сумма:</label>
+                            <input type="number" name="amount" step="0.01" min="0.01" required class="form-control" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label>Email получателя:</label>
+                            <input type="email" name="recipientEmail" required class="form-control" placeholder="user@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Описание:</label>
+                            <input type="text" name="description" class="form-control" placeholder="Перевод денег">
+                        </div>
+                        <button type="submit" class="btn btn-info">Перевести</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="recent-transactions">
+                <h3>Последние операции</h3>
+                <% if (wallet.Transactions && wallet.Transactions.length > 0) { %>
+                    <div class="transactions-list">
+                        <% wallet.Transactions.forEach(transaction => { %>
+                            <div class="transaction-item">
+                                <div class="transaction-type <%= transaction.type %>">
+                                    <% if (transaction.type === 'deposit') { %>
+                                        📥
+                                    <% } else if (transaction.type === 'payment') { %>
+                                        📤
+                                    <% } else { %>
+                                        ↔
+                                    <% } %>
+                                </div>
+                                <div class="transaction-details">
+                                    <div class="transaction-description">
+                                        <%= transaction.description %>
+                                        <% if (transaction.recipientEmail) { %>
+                                            <br><small>Для: <%= transaction.recipientEmail %></small>
+                                        <% } %>
+                                    </div>
+                                    <div class="transaction-date">
+                                        <%= transaction.createdAt.toLocaleDateString() %>
+                                    </div>
+                                </div>
+                                <div class="transaction-amount <%= transaction.type === 'payment' || transaction.type === 'transfer' ? 'negative' : 'positive' %>">
+                                    <% if (transaction.type === 'payment' || transaction.type === 'transfer') { %>
+                                        -<%= transaction.amount %>
+                                    <% } else { %>
+                                        +<%= transaction.amount %>
+                                    <% } %>
+                                    <%= wallet.currency %>
+                                </div>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } else { %>
+                    <p>Операций пока нет</p>
+                <% } %>
+                <a href="/transactions/history" class="btn btn-secondary">Вся история</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

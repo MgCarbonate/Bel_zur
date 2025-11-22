@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Финансовый менеджер</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="/">💰 Финансы</a>
+            </div>
+            <div class="nav-menu">
+                <% if (user) { %>
+                    <a href="/wallet/dashboard" class="nav-link">Панель управления</a>
+                    <a href="/transactions/history" class="nav-link">История операций</a>
+                    <form action="/logout" method="POST" class="nav-form">
+                        <button type="submit" class="nav-link btn-logout">Выйти (<%= user.username %>)</button>
+                    </form>
+                <% } else { %>
+                    <a href="/login" class="nav-link">Войти</a>
+                    <a href="/register" class="nav-link">Регистрация</a>
+                <% } %>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <% if (success && success.length > 0) { %>
+            <div class="alert alert-success">
+                <%= success %>
+            </div>
+        <% } %>
+        
+        <% if (error && error.length > 0) { %>
+            <div class="alert alert-error">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <div class="hero">
+            <div class="hero-content">
+                <h1>Управляйте своими финансами</h1>
+                <p>Простая и удобная система для контроля личных расходов и доходов</p>
+                <div class="hero-buttons">
+                    <a href="/register" class="btn btn-primary">Начать сейчас</a>
+                    <a href="/login" class="btn btn-secondary">Войти в систему</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature">
+                <h3>💰 Пополнение</h3>
+                <p>Легко пополняйте ваш кошелек</p>
+            </div>
+            <div class="feature">
+                <h3>🛒 Оплата</h3>
+                <p>Совершайте покупки и оплачивайте услуги</p>
+            </div>
+            <div class="feature">
+                <h3>↔ Переводы</h3>
+                <p>Переводите деньги другим пользователям</p>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
